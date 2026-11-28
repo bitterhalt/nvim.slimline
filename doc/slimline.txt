@@ -38,11 +38,11 @@ list can also be moved to the 'tabline'.
 
                                                             *slimline.setup()*
 require("slimline").setup([{options}])
-    Enable Slimline. {options} are merged with the defaults; every call
-    starts from the defaults, not from the previous configuration.
+    Enable Slimline. {options} merge with the defaults. Every call starts
+    from the defaults, not from the previous configuration.
 
     Setup sets 'laststatus' to 3 and 'statusline'. The 'tabline' is only
-    used when `buffers.position` is "top"; otherwise 'showtabline' is 0.
+    used when `buffers.position` is "top". Otherwise 'showtabline' is 0.
     While `mode.enabled` and `mode.hide_showmode` are set, 'showmode' is
     switched off. Its previous value is restored when either option is
     disabled. Other statusline plugins can overwrite these settings.
@@ -203,8 +203,8 @@ prev_buffer()
                                                      *slimline.close_buffer()*
 close_buffer([{buf}])
     Close {buf} (default: the current buffer) without forcing unsaved
-    changes. Honors `buffers.keep_layout`. Returns whether it was closed; a
-    warning explains why not.
+    changes. Honors `buffers.keep_layout`. Returns whether it was closed.
+    A warning explains why not.
 
                                                           *slimline.refresh()*
 refresh()
@@ -216,7 +216,7 @@ Example mappings: >lua
     map("n", "<S-l>", slimline.next_buffer, { desc = "Next buffer" })
     map("n", "<S-h>", slimline.prev_buffer, { desc = "Previous buffer" })
     map("n", "<leader>bp", slimline.toggle_pin, { desc = "Pin" })
-    map("n", "<leader>bv", slimline.toggle_position, { desc = "Buffer position" })
+    map("n", "<leader>bv", slimline.toggle_position, { desc = "Position" })
     map("n", "<leader>bd", slimline.close_buffer, { desc = "Close" })
 <
 ==============================================================================
@@ -260,7 +260,7 @@ persisted.
 - Left-click the close button of an inactive buffer to close it.
 - Middle-click a buffer to close it.
 
-Closing never forces unsaved changes; a warning is shown instead.
+Closing never forces unsaved changes. You get a warning instead.
 
 ==============================================================================
 9. GIT, DIAGNOSTICS AND SEARCH                           *slimline-components*
@@ -275,8 +275,8 @@ Git ~
 
 Diagnostics ~
     Error and warning counts of the current buffer, hidden at zero. Slimline
-    displays diagnostics supplied through |vim.diagnostic|; it does not
-    configure an LSP or linter.
+    only displays what |vim.diagnostic| already has. It does not configure an
+    LSP or linter.
 
 Encoding ~
     The buffer's 'fileencoding', falling back to 'encoding' when empty.
@@ -293,7 +293,7 @@ palette indexes are used. Transparent backgrounds are preserved. Colors and
 overrides are reapplied after |ColorScheme|.
 
 The `highlights` option accepts |nvim_set_hl()| attributes. Overrides merge
-with each group's defaults; a `link` replaces the group's attributes.
+with each group's defaults. A `link` replaces the group's attributes.
 
     SlimlineBase          Inactive buffers, filler and separators
     SlimlineText          Encoding and cursor information
@@ -306,7 +306,7 @@ with each group's defaults; a `link` replaces the group's attributes.
     SlimlineWarning       Warning diagnostics
     SlimlineGit           Git branch or commit
     SlimlineRecording     Macro recording indicator
-    SlimlinePin           Pin symbol; links to SlimlineError by default
+    SlimlinePin           Pin symbol, linked to SlimlineError by default
     SlimlineModeNormal    Normal mode
     SlimlineModeInsert    Insert mode
     SlimlineModeVisual    Visual and select modes

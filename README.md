@@ -1,29 +1,25 @@
 # Slimline
 
-A small Neovim statusline combining a buffer list
+A small Neovim statusline with a tab-styled buffer list. Pure Lua with no
+runtime dependencies, for Neovim 0.10 or newer.
 
 ## Features
 
-- Global statusline with tab styled buffer list
-- File icons
-- Git branch
-- Diagnostics
-- Cursor line
-- File progress
-- Pin buffers (optionally restored with sessions)
-- Macro recording indicator
-- Mouse support: click to switch, close button, middle-click to close
-- Closing keeps your window layout
-- Optional search count
+- Global statusline with the buffer list drawn as tabs
+- File icons, git branch, diagnostics, cursor position and file progress
+- Pin buffers, optionally restored with sessions
+- Mouse support: click to switch, click the close button, middle-click to close
+- Closing a buffer keeps your window layout
+- Macro recording indicator and an optional search count
 - `:checkhealth slimline` and `:help slimline`
 
 ## Screenshots
 
-Tabs combined with status line **(default)**
+Buffers in the statusline **(default)**
 
 > <img width="854" height="27" alt="2026-11-02-00-26-29_screenshot" src="https://github.com/user-attachments/assets/c998b3e3-8c78-42d1-abb3-91207b3e12e9" />
 
-Classical look with tabs at top
+Buffers in the tabline
 
 > <img width="829" height="309" alt="image" src="https://github.com/user-attachments/assets/d117a0e6-88d3-43dc-accb-5250e37b63c8" />
 
@@ -32,13 +28,10 @@ Classical look with tabs at top
 
 - Neovim 0.10 or newer.
 - Git for branch information (optional).
-- A Nerd Font for the Git icon and optional file icons.
+- A Nerd Font for the git and pin glyphs, and for the optional file icons.
 
-Optional plugins:
-
-- `nvim-tree/nvim-web-devicons` for colored file icons.
-
-Buffers close using Neovim's built-in deletion API without forcing unsaved changes.
+`nvim-tree/nvim-web-devicons` supplies the colored file icons. Without it, files
+get the plain placeholder glyph.
 
 </details>
 
@@ -68,8 +61,8 @@ require("slimline").setup()
 
 ## Configuration
 
-Full lazy.nvim spec with default options and example keybindings. Use this
-instead of the minimal installation spec above; omit options you do not need to change.
+The full spec, defaults included, plus the keybindings from `:help slimline`.
+Copy it and delete the keys you don't want.
 
 ```lua
 {
@@ -147,96 +140,97 @@ instead of the minimal installation spec above; omit options you do not need to 
 <details>
 <summary>Setup and configuration behavior</summary>
 
-- Setup enables the global statusline (`laststatus=3`). By default it hides the
-  tabline (`showtabline=0`). Set `buffers.position = "top"` to put buffers in the
-  tabline instead; mode, Git, diagnostics, and cursor info remain at the bottom.
-  Other statusline/bufferline plugins can overwrite these settings.
-- `showmode` is switched off while the mode indicator is shown, so the mode is
-  not displayed twice. Set `mode.hide_showmode = false` to keep it; the previous
-  value is restored when the indicator or this option is disabled.
-- Invalid options do not abort startup: the problem is shown with `vim.notify`
-  and the defaults are used. If rendering ever fails, Slimline falls back to a
-  plain statusline and reports the error once.
-- Run `:checkhealth slimline` to diagnose problems, and see `:help slimline`.
-- Options are merged with defaults. Each `setup()` call starts from defaults,
-  not the previous configuration.
-- Component tables use `enabled = false` to hide their section. Recording has
-  no toggle: it appears only while recording a macro.
-- `require("slimline").toggle_buffers()` toggles the buffer list, including pins,
-  without hiding the rest of the statusline. This lasts until the next `setup()`
-  call or restart. For example:
+Setup enables the global statusline (`laststatus=3`) and installs Slimline's
+`statusline`. The tabline is hidden (`showtabline=0`) unless you set
+`buffers.position = "top"`, which moves the buffer list up there and leaves
+mode, git, diagnostics and cursor info at the bottom. Another statusline or
+bufferline plugin can overwrite any of this later.
 
-  ```lua
-  vim.keymap.set("n", "<leader>bt", function()
-    require("slimline").toggle_buffers()
-  end, { desc = "Toggle Slimline buffers" })
-  ```
+Each `setup()` call starts from the defaults rather than from your previous
+configuration. Bad options never abort startup. You get a `vim.notify`
+describing the problem and the defaults are used. Rendering has the same safety
+net. If it throws, Slimline draws a plain statusline and reports the error once.
 
-- `require("slimline").toggle_position()` moves the buffer list between the
-  bottom statusline and the top tabline at runtime. This also lasts until the
-  next `setup()` call or restart.
+While the mode indicator is on, `showmode` is switched off so the mode is not
+printed twice. `mode.hide_showmode = false` keeps your value, and turning off
+the indicator or the option restores it. `mode.labels` maps the mode codes from
+`:help mode()`, not the labels you see on screen.
 
-  ```lua
-  vim.keymap.set("n", "<leader>bv", function()
-    require("slimline").toggle_position()
-  end, { desc = "Toggle Slimline buffer position" })
-  ```
+Set `enabled = false` on a component to hide it. Recording has no flag of its
+own since it only appears while a macro runs. `cursor.separator` is shared by
+every right-hand section, and a hidden section never leaves a stray separator
+behind.
 
-- `mode.labels` maps Neovim mode codes, not the displayed labels. See `:help mode()`.
-- `cursor.separator` is shared by all right-side sections; hidden sections do
-  not leave dangling separators.
+`require("slimline").toggle_buffers()` hides the list, pins included, and keeps
+the rest of the statusline. `toggle_position()` swaps the bottom and top
+placements. Both last until the next `setup()` or a restart.
+
+```lua
+vim.keymap.set("n", "<leader>bt", function()
+  require("slimline").toggle_buffers()
+end, { desc = "Toggle Slimline buffers" })
+```
+
+Run `:checkhealth slimline` when something looks wrong.
 
 </details>
 
 <details>
-<summary>Buffer layout, icons, and closing</summary>
+<summary>Buffer layout, icons and closing</summary>
 
-- The list contains listed buffers, not Neovim tab pages.
-- `buffers.min_width` sets a fixed slot width in display columns. Despite its
-  name, slots do not stretch to fill free space. Very narrow windows can shrink
-  a slot below this width.
-- `max_name_length` follows `min_width` unless explicitly set. Icons, padding,
-  and markers also occupy the slot, so the visible name may be shorter.
-- Duplicate filenames include distinguishing paths; unnamed buffers receive
-  buffer numbers when needed. Labels are truncated to fit their slots.
-- Hidden-buffer counts appear on either side of the viewport. The current
-  listed buffer stays in view when space permits.
-- The active buffer is bold cyan, or bold white when it is the only entry.
-  Inactive buffers are dimmed. Special/unlisted buffers do not select an entry.
-- File icons use devicons colors. Files without a devicon—or when
-  nvim-web-devicons is not installed—show `placeholder_icon`. `icons = false`
-  disables file icons, not the Git or pin symbols.
-- Left-click a label to switch buffers. Close buttons appear only on unmodified,
-  inactive buffers; the focused unmodified buffer shows a check mark instead.
-  Modified buffers show the modified marker, green when focused.
-- Closing never forces unsaved changes. With `buffers.keep_layout` (default),
-  windows showing the buffer are switched to another buffer first, so splits
-  survive. With `keep_layout = false`, Neovim's plain deletion closes them.
-- Middle-click a label to close it. Close buttons are clickable too.
-- The list is cached and rebuilt only when buffers change, not on every redraw.
-- Empty `close_icon`, `modified_icon`, `placeholder_icon` or `saved_icon`
-  strings hide the respective marker.
-- `exclude_filetypes` and `exclude_buftypes` filter only the list; they do not
-  close buffers or disable diagnostics for the current buffer.
+The list holds listed buffers, not Neovim tab pages. Labels truncate to fit
+their slot. Duplicate file names grow a distinguishing path, and unnamed
+buffers borrow their buffer number.
+
+`buffers.min_width` is a fixed slot width in display columns. The name is a bit
+of a lie. Slots do not stretch to fill leftover space, and a narrow window can
+push a slot below the configured width. `max_name_length` follows `min_width`
+unless you set it yourself. Icons, padding and markers eat into the slot too,
+so the visible name often ends up shorter than the limit.
+
+Hidden-buffer counts sit on either side of the viewport, and the current listed
+buffer stays in view when there is room. The active buffer is bold cyan, or
+bold white when it is the only entry. Inactive buffers dim, and special or
+unlisted buffers do not select anything.
+
+File icons take their colors from devicons. Files without a devicon, or every
+file when nvim-web-devicons is missing, show `placeholder_icon`.
+`icons = false` turns off file icons only. The git and pin symbols stay.
+
+Left-click a label to switch buffers. Close buttons appear only on unmodified,
+inactive buffers. The focused buffer shows a check mark in their place, and a
+modified buffer shows the modified marker, green while focused. Middle-click
+closes a buffer as well. Closing never forces unsaved changes.
+
+With `buffers.keep_layout` (the default), windows showing the buffer switch to
+another buffer first, so splits survive. `keep_layout = false` falls back to
+Neovim's plain deletion, which closes those windows.
+
+An empty `close_icon`, `modified_icon`, `placeholder_icon` or `saved_icon`
+hides that marker. `exclude_filetypes` and `exclude_buftypes` only filter the
+list. They never close a buffer, and diagnostics keep working.
+
+The list is cached and rebuilt when buffers change, not on every redraw.
 
 </details>
 
 <details>
-<summary>Git, diagnostics, encoding, and recording</summary>
+<summary>Git, diagnostics, encoding and recording</summary>
 
-- Git shows the current file's branch, or `@` plus a short commit hash for
-  detached HEAD. Unnamed buffers use the working directory. It is hidden outside
-  repositories and in special buffers.
-- Git checks are asynchronous and cached, not run during statusline rendering.
-  They refresh on buffer entry/name changes, directory changes, focus gain, and
-  leaving terminal mode, shell commands, and the `FugitiveChanged` user event.
-- Diagnostics show error and warning counts for the current buffer, hidden at
-  zero. Hints and informational diagnostics are omitted. Slimline displays
-  diagnostics supplied through Neovim; it does not configure an LSP or linter.
-- Encoding uses the current buffer's `fileencoding`, falling back to Neovim's
-  `encoding` when empty.
-- Macro recording shows `REC @q` beside the mode while recording into register
-  `q`. `recording.icon` changes the label; playback does not show this indicator.
+Git shows the branch of the current file, or `@` and a short hash when HEAD is
+detached. Unnamed buffers fall back to the working directory. Outside a
+repository, and in special buffers, the section stays hidden. The lookup is
+asynchronous and cached, so the statusline never waits on git. It refreshes on
+buffer entry and rename, directory changes, focus gain, leaving terminal mode,
+after shell commands, and on the `FugitiveChanged` user event.
+
+Diagnostics count errors and warnings for the current buffer and hide at zero.
+Hints and info are left out. Slimline renders what Neovim's diagnostic API
+already has. It does not set up an LSP or a linter.
+
+Encoding shows the buffer's `fileencoding`, or `encoding` when that is empty.
+While a macro records into register `q`, `REC @q` sits beside the mode.
+`recording.icon` changes the label. Playback shows nothing.
 
 </details>
 
@@ -248,16 +242,17 @@ mode, falling back to `Normal` colors when undefined. Without true color they
 use terminal palette indexes. Transparent `Normal` backgrounds are preserved.
 
 Diagnostics use ANSI red and yellow by default. Override them with
-`diagnostics.colors` (`error` and `warn`); pins follow the error color. File icons
-use devicons colors. Colors and configured highlight overrides are reapplied
-after colorscheme changes.
+`diagnostics.colors` (`error` and `warn`). Pins follow the error color, and file
+icons use devicons colors. Colors and configured overrides are reapplied after
+colorscheme changes.
 
 The `highlights` table accepts Neovim highlight attributes (see `:help nvim_set_hl()`).
-Overrides merge with each group's defaults; a `link` replaces the group's attributes.
+Overrides merge with each group's defaults. A `link` replaces the group's
+attributes.
 
 | Group                  | Purpose                                                      |
 | ---------------------- | ------------------------------------------------------------ |
-| `SlimlineBase`         | Inactive buffers, filler, and separators                     |
+| `SlimlineBase`         | Inactive buffers, filler and separators                      |
 | `SlimlineText`         | Encoding and cursor information                              |
 | `SlimlineActive`       | Active buffer with multiple entries                          |
 | `SlimlineSingle`       | Active buffer when there is only one entry                   |
@@ -268,7 +263,7 @@ Overrides merge with each group's defaults; a `link` replaces the group's attrib
 | `SlimlineWarning`      | Warning diagnostics                                          |
 | `SlimlineGit`          | Git branch or commit                                         |
 | `SlimlineRecording`    | Macro recording indicator                                    |
-| `SlimlinePin`          | Pin symbol; links to `SlimlineError`                         |
+| `SlimlinePin`          | Pin symbol, linked to `SlimlineError` by default             |
 | `SlimlineModeNormal`   | Normal mode                                                  |
 | `SlimlineModeInsert`   | Insert mode                                                  |
 | `SlimlineModeVisual`   | Visual and select modes                                      |
@@ -276,10 +271,11 @@ Overrides merge with each group's defaults; a `link` replaces the group's attrib
 | `SlimlineModeCommand`  | Command mode                                                 |
 | `SlimlineModeTerminal` | Terminal mode                                                |
 
-`diagnostics.colors` is the simplest way to customize error, warning, and pin
-colors. A `SlimlineError` highlight override also changes the pin, since the pin
-links to it. `SlimlinePin` can also be overridden on its own through `highlights`. The link is restored by setup and colorscheme refreshes. File-icon
-highlight groups are generated internally.
+`diagnostics.colors` is the quickest way to change error, warning and pin
+colors. Overriding `SlimlineError` also moves the pin, because the pin links to
+it. `SlimlinePin` can be overridden on its own through `highlights`. Setup and
+colorscheme refreshes restore the link. File-icon highlight groups are built
+internally.
 
 </details>
 
@@ -288,41 +284,45 @@ highlight groups are generated internally.
 
 All functions live in `require("slimline")`. No keybindings are installed.
 
-| Function                        | Purpose                                               |
-| ------------------------------- | ----------------------------------------------------- |
-| `setup(opts)`                   | Enable Slimline                                       |
-| `toggle_buffers()`              | Show or hide the buffer list                          |
-| `toggle_position()`             | Move the buffer list between bottom and top           |
-| `toggle_pin()`                  | Pin or unpin the current buffer                       |
-| `next_pin()`/`prev_pin()`       | Cycle through pinned buffers, wrapping                |
-| `next_buffer()`/`prev_buffer()` | Cycle through the list, wrapping; respects exclusions |
-| `close_buffer(buf?)`            | Close a buffer without forcing; honors `keep_layout`  |
-| `refresh()`                     | Rebuild the list and refresh Git                      |
+| Function                        | Purpose                                                |
+| ------------------------------- | ------------------------------------------------------ |
+| `setup(opts)`                   | Enable Slimline                                        |
+| `toggle_buffers()`              | Show or hide the buffer list                           |
+| `toggle_position()`             | Move the buffer list between bottom and top            |
+| `toggle_pin()`                  | Pin or unpin the current buffer                        |
+| `next_pin()`/`prev_pin()`       | Cycle through pinned buffers, wrapping                 |
+| `next_buffer()`/`prev_buffer()` | Cycle through the list, wrapping, honoring exclusions  |
+| `close_buffer(buf?)`            | Close a buffer without forcing, honoring `keep_layout` |
+| `refresh()`                     | Rebuild the list and refresh Git                       |
 
 </details>
 
 <details>
-<summary>Search count, search and cursor details</summary>
+<summary>Search count and cursor details</summary>
 
-- `search.enabled = true` shows `current/total` while `hlsearch` is active
-  (`>999` for very large counts).
-- `cursor.virtual_column = true` shows the screen column, so a tab counts as
-  its display width, instead of the byte column.
+- `search.enabled = true` shows `current/total` while `hlsearch` is active.
+  Very large counts collapse to `>999`.
+- `cursor.virtual_column = true` shows the screen column instead of the byte
+  column, so a tab counts as its display width.
 
 </details>
 
 <details>
-<summary>Pinning and keybindings</summary>
+<summary>Pinning</summary>
 
-Pinned buffers stay in a separate left-hand area and show a red `` matching the
-error color. Unpinned buffers scroll independently. If pins exceed the available
-width, the pinned area shows its own overflow counts.
-Pins are buffer-local and last for the current session unless
-`buffers.persist_pins` is set: pinned paths are then stored in `g:SlimlinePins`
-and restored by `:mksession` when `sessionoptions` contains `globals`. Filtering still
-applies; cycling wraps through eligible pinned buffers, including ones hidden by
-overflow. New pins sort with the other pinned buffers in buffer-number order.
-Pinning does not protect a buffer from deletion. No keybindings are installed by default.
+Pinned buffers get their own area on the left and a red pin glyph in the error
+color. Unpinned buffers scroll separately. If the pins overflow, that area
+shows its own counts.
+
+Pins are buffer-local and last for the session. With `buffers.persist_pins`,
+pinned paths go into `g:SlimlinePins` whenever a pin changes, and `:mksession`
+saves them when `sessionoptions` contains `globals`. Unnamed buffers cannot be
+persisted. Pins restore on `SessionLoadPost`.
+
+Filtering still applies, and cycling wraps through every eligible pinned
+buffer, including ones hidden by overflow. New pins sort with the rest in
+buffer-number order. A pin does not protect a buffer from deletion. No
+keybindings are installed.
 
 Example lazy.nvim bindings:
 
