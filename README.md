@@ -6,7 +6,7 @@ runtime dependencies, for Neovim 0.10 or newer.
 ## Features
 
 - Global statusline with the buffer list drawn as tabs
-- File icons, git branch, diagnostics, cursor position and file progress
+- File icons, diagnostics, cursor position and file progress
 - Pin buffers, optionally restored with sessions
 - Mouse support: click to switch, click the close button, middle-click to close
 - Closing a buffer keeps your window layout
@@ -27,8 +27,7 @@ Buffers in the tabline
 <summary>Requirements</summary>
 
 - Neovim 0.10 or newer.
-- Git for branch information (optional).
-- A Nerd Font for the git and pin glyphs, and for the optional file icons.
+- A Nerd Font for the pin glyph and for the optional file icons.
 
 `nvim-tree/nvim-web-devicons` supplies the colored file icons. Without it, files
 get the plain placeholder glyph.
@@ -127,11 +126,9 @@ Copy it and delete the keys you don't want.
       warn = " ",
       colors = {}, -- e.g. { error = "#ff5555", warn = "#f1c40f" }
     },
-    git = { enabled = true, icon = "", max_length = 24 },
     cursor = { enabled = true, separator = " | ", progress = true, virtual_column = false },
     highlights = {
       -- SlimlineActive = { bold = false },
-      -- SlimlineGit = { fg = "#aabbcc" },
     },
   },
 },
@@ -143,7 +140,7 @@ Copy it and delete the keys you don't want.
 Setup enables the global statusline (`laststatus=3`) and installs Slimline's
 `statusline`. The tabline is hidden (`showtabline=0`) unless you set
 `buffers.position = "top"`, which moves the buffer list up there and leaves
-mode, git, diagnostics and cursor info at the bottom. Another statusline or
+mode, diagnostics and cursor info at the bottom. Another statusline or
 bufferline plugin can overwrite any of this later.
 
 Each `setup()` call starts from the defaults rather than from your previous
@@ -195,7 +192,7 @@ unlisted buffers do not select anything.
 
 File icons take their colors from devicons. Files without a devicon, or every
 file when nvim-web-devicons is missing, show `placeholder_icon`.
-`icons = false` turns off file icons only. The git and pin symbols stay.
+`icons = false` turns off file icons only. The pin symbol stays.
 
 Left-click a label to switch buffers. Close buttons appear only on unmodified,
 inactive buffers. The focused buffer shows a check mark in their place, and a
@@ -215,14 +212,7 @@ The list is cached and rebuilt when buffers change, not on every redraw.
 </details>
 
 <details>
-<summary>Git, diagnostics, encoding and recording</summary>
-
-Git shows the branch of the current file, or `@` and a short hash when HEAD is
-detached. Unnamed buffers fall back to the working directory. Outside a
-repository, and in special buffers, the section stays hidden. The lookup is
-asynchronous and cached, so the statusline never waits on git. It refreshes on
-buffer entry and rename, directory changes, focus gain, leaving terminal mode,
-after shell commands, and on the `FugitiveChanged` user event.
+<summary>Diagnostics, encoding and recording</summary>
 
 Diagnostics count errors and warnings for the current buffer and hide at zero.
 Hints and info are left out. Slimline renders what Neovim's diagnostic API
@@ -261,7 +251,6 @@ attributes.
 | `SlimlineClose`        | Close-button highlight (currently hidden on focused buffers) |
 | `SlimlineError`        | Error diagnostics and linked pin color                       |
 | `SlimlineWarning`      | Warning diagnostics                                          |
-| `SlimlineGit`          | Git branch or commit                                         |
 | `SlimlineRecording`    | Macro recording indicator                                    |
 | `SlimlinePin`          | Pin symbol, linked to `SlimlineError` by default             |
 | `SlimlineModeNormal`   | Normal mode                                                  |
@@ -293,7 +282,7 @@ All functions live in `require("slimline")`. No keybindings are installed.
 | `next_pin()`/`prev_pin()`       | Cycle through pinned buffers, wrapping                 |
 | `next_buffer()`/`prev_buffer()` | Cycle through the list, wrapping, honoring exclusions  |
 | `close_buffer(buf?)`            | Close a buffer without forcing, honoring `keep_layout` |
-| `refresh()`                     | Rebuild the list and refresh Git                       |
+| `refresh()`                     | Rebuild the list and redraw                            |
 
 </details>
 
@@ -349,7 +338,7 @@ Code style is enforced with [StyLua](https://github.com/JohnnyMorganz/StyLua)
 
 Layout: `config` (options, validation), `colors` (highlight groups), `buffers`
 (list cache, pins, navigation, closing), `render` (statusline and tabline),
-`git` (async branch lookup), `health`, and `init` (public API and autocmds).
+`health`, and `init` (public API and autocmds).
 
 </details>
 

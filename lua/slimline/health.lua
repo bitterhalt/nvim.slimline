@@ -46,14 +46,6 @@ function M.check()
 		health.info("'termguicolors' is off: terminal palette indexes are used for colors")
 	end
 
-	if options.git.enabled then
-		if vim.fn.executable("git") == 1 then
-			health.ok("git executable found")
-		else
-			health.warn("git is not executable; the branch will not be shown", "Install git or set git.enabled = false")
-		end
-	end
-
 	if options.icons then
 		if pcall(require, "nvim-web-devicons") then
 			health.ok("nvim-web-devicons found (file icons enabled)")

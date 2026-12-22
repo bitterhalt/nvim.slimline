@@ -30,7 +30,6 @@ lua/slimline/
   colors.lua   Highlight groups, mode groups, devicons highlight cache
   buffers.lua  Cached buffer list, pins, navigation, closing, mouse handlers
   render.lua   Statusline + tabline strings, viewport/overflow logic
-  git.lua      Async branch lookup with cache
   health.lua   :checkhealth slimline
   util.lua     escape, width, truncate, redraw
 doc/slimline.txt   :help slimline
@@ -38,7 +37,7 @@ tests/slimline.lua Test suite
 README.md
 ```
 
-Dependency direction (no cycles): `init` -> `render` -> `buffers`/`git`/`colors` ->
+Dependency direction (no cycles): `init` -> `render` -> `buffers`/`colors` ->
 `config`/`util`. `util.redraw` requires `config` lazily inside the function for this
 reason. Keep it that way.
 
@@ -69,9 +68,6 @@ reason. Keep it that way.
 - **Colors:** `colors.apply()` defines groups, creates the `SlimlinePin` -> `SlimlineError`
   link **before** applying user `highlights`, then applies overrides in sorted order. Don't
   reorder: this was a real bug (the link used to overwrite user overrides).
-- **Git:** never runs git during rendering; `git.label()` only reads the cache.
-  `git.refresh()` is async, bounded, only redraws when the label changes, and sets
-  `GIT_OPTIONAL_LOCKS=0`.
 - **Pins:** buffer variable `vim.b[buf].slimline_pinned` (`true` or `nil`). With
   `persist_pins`, paths are stored as JSON in `g:SlimlinePins` (uppercase name so
   `:mksession` saves it when `sessionoptions` has `globals`).
@@ -99,10 +95,9 @@ reason. Keep it that way.
 ## Testing conventions
 
 - `tests/slimline.lua` is a dependency-free harness (`test`, `eq`, `ok`, `matches`,
-  `absent`, `throws`). Each test starts with `fresh(opts)` (resets buffers/windows, calls
-  `setup` with git disabled) and creates buffers with `open({ paths })`.
+  `absent`, `throws`). Each test starts with `fresh(opts)` (resets buffers and windows,
+  then calls `setup`) and creates buffers with `open({ paths })`.
 - `vim.notify` is stubbed; assert on the `notices` list.
-- Git tests create a temp repo and are skipped when `git` is missing.
 - For UI-dependent behavior (mouse clicks, what is actually drawn), `nvim -l` is not
   enough: attach a UI (`nvim --embed` via pynvim, `ui_attach`, `nvim_input_mouse`,
   `screenstring`). This is how click handling was verified.
@@ -114,7 +109,7 @@ reason. Keep it that way.
 - LuaLS annotations on public functions and config types. Prefer small modules with a
   narrow responsibility over growing `init.lua`.
 - No new global state besides `_G.Slimline` (statusline/click entry points).
-- Public API lives in `init.lua`; keep it a thin layer over `buffers`/`git`.
+- Public API lives in `init.lua`; keep it a thin layer over `buffers`.
 - Don't add runtime dependencies. Optional integrations must be guarded with `pcall`.
 - Keep `README.md` and `doc/slimline.txt` in sync with behavior changes.
 
@@ -123,5 +118,3 @@ reason. Keep it that way.
 - Reordering buffers (move left/right).
 - A buffer picker mode (jump by letter).
 - Per-buffer diagnostic indicators.
-- Git diff stats (e.g. from `vim.b.gitsigns_status_dict`).
-- Watching `.git/HEAD` for branch changes made outside Neovim.

@@ -25,11 +25,6 @@ local M = {}
 ---@field warn? string
 ---@field colors? { error?: string, warn?: string }
 
----@class slimline.GitConfig
----@field enabled? boolean
----@field icon? string
----@field max_length? integer
-
 ---@class slimline.CursorConfig
 ---@field enabled? boolean
 ---@field separator? string Shared by every right-hand section
@@ -44,7 +39,6 @@ local M = {}
 ---@field search? { enabled?: boolean } Show `current/total` while 'hlsearch' is active
 ---@field buffers? slimline.BuffersConfig
 ---@field diagnostics? slimline.DiagnosticsConfig
----@field git? slimline.GitConfig
 ---@field cursor? slimline.CursorConfig
 ---@field highlights? table<string, vim.api.keyset.highlight>
 
@@ -70,7 +64,6 @@ M.defaults = {
 		exclude_buftypes = {},
 	},
 	diagnostics = { enabled = true, error = " ", warn = " ", colors = {} },
-	git = { enabled = true, icon = "", max_length = 24 },
 	cursor = { enabled = true, separator = " | ", progress = true, virtual_column = false },
 	highlights = {},
 }
@@ -131,9 +124,6 @@ function M.resolve(options)
 	end
 	if not positive_integer(merged.buffers.max_name_length) then
 		fail("buffers.max_name_length must be a positive integer")
-	end
-	if not positive_integer(merged.git.max_length) then
-		fail("git.max_length must be a positive integer")
 	end
 	for _, key in ipairs({ "exclude_filetypes", "exclude_buftypes" }) do
 		if not vim.islist(merged.buffers[key]) then

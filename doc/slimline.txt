@@ -14,7 +14,7 @@ CONTENTS                                                   *slimline-contents*
   6. Buffer list ................................. |slimline-buffers|
   7. Pins ........................................ |slimline-pins|
   8. Mouse ....................................... |slimline-mouse|
-  9. Git, diagnostics and search ................. |slimline-components|
+  9. Diagnostics and search ..................... |slimline-components|
  10. Highlight groups ............................ |slimline-highlights|
  11. Health check ................................ |slimline-health|
 
@@ -22,15 +22,14 @@ CONTENTS                                                   *slimline-contents*
 1. INTRODUCTION                                        *slimline-introduction*
 
 Slimline is a global statusline that combines the current mode, a tab styled
-buffer list, Git branch, diagnostics, encoding and cursor position. The buffer
-list can also be moved to the 'tabline'.
+buffer list, diagnostics, encoding and cursor position. The buffer list can
+also be moved to the 'tabline'.
 
 ==============================================================================
 2. REQUIREMENTS                                        *slimline-requirements*
 
 - Neovim 0.10 or newer.
-- Git, for branch information (optional).
-- A Nerd Font for the Git and pin icons (optional).
+- A Nerd Font for the pin icon (optional).
 - "nvim-tree/nvim-web-devicons" for colored file icons (optional).
 
 ==============================================================================
@@ -93,7 +92,6 @@ Default values: >lua
         warn = " ",
         colors = {},
       },
-      git = { enabled = true, icon = "", max_length = 24 },
       cursor = {
         enabled = true,
         separator = " | ",
@@ -108,8 +106,7 @@ Component tables with `enabled = false` are hidden. Macro recording has no
 toggle: it appears only while a macro is being recorded.
 
 `icons`
-    File icons from nvim-web-devicons. This does not affect the Git or pin
-    symbols.
+    File icons from nvim-web-devicons. This does not affect the pin symbol.
 
 `mode.labels`
     Maps Neovim mode codes (see |mode()|) to the displayed label, for
@@ -208,7 +205,7 @@ close_buffer([{buf}])
 
                                                           *slimline.refresh()*
 refresh()
-    Rebuild the buffer list and refresh the Git branch.
+    Rebuild the buffer list and redraw.
 
 Example mappings: >lua
     local slimline = require("slimline")
@@ -263,15 +260,7 @@ persisted.
 Closing never forces unsaved changes. You get a warning instead.
 
 ==============================================================================
-9. GIT, DIAGNOSTICS AND SEARCH                           *slimline-components*
-
-Git ~
-    Shows the branch of the current file, or `@` and a short commit hash for
-    a detached HEAD. Unnamed buffers use the working directory. Hidden
-    outside repositories and in special buffers. Checks are asynchronous and
-    cached, never run while the statusline is drawn. They refresh on
-    |BufEnter|, |BufFilePost|, |DirChanged|, |FocusGained|, |TermLeave|,
-    |ShellCmdPost| and the `FugitiveChanged` user event.
+9. DIAGNOSTICS AND SEARCH                               *slimline-components*
 
 Diagnostics ~
     Error and warning counts of the current buffer, hidden at zero. Slimline
@@ -304,7 +293,6 @@ with each group's defaults. A `link` replaces the group's attributes.
     SlimlineClose         Close button
     SlimlineError         Error diagnostics
     SlimlineWarning       Warning diagnostics
-    SlimlineGit           Git branch or commit
     SlimlineRecording     Macro recording indicator
     SlimlinePin           Pin symbol, linked to SlimlineError by default
     SlimlineModeNormal    Normal mode
@@ -324,7 +312,7 @@ overridden on its own through `highlights`.
                                                        *:checkhealth-slimline*
 Run `:checkhealth slimline` to verify the Neovim version, the configuration,
 that Slimline still owns 'statusline' and 'tabline', 'laststatus', true color,
-git and devicons availability, and 'sessionoptions' when pins are persisted.
+devicons availability, and 'sessionoptions' when pins are persisted.
 
 ==============================================================================
  vim:tw=78:ts=8:ft=help:norl:

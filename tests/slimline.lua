@@ -9,7 +9,6 @@ local config = require("slimline.config")
 local buffers = require("slimline.buffers")
 local colors = require("slimline.colors")
 local render = require("slimline.render")
-local git = require("slimline.git")
 local util = require("slimline.util")
 
 ---------------------------------------------------------------------------
@@ -79,7 +78,7 @@ local function flush()
 	vim.wait(30)
 end
 
---- Reset editor state and call setup() with git disabled unless overridden.
+--- Reset editor state and call setup().
 local function fresh(options)
 	notices = {}
 	vim.g.SlimlinePins = nil
@@ -91,7 +90,7 @@ local function fresh(options)
 			pcall(vim.api.nvim_buf_delete, buf, { force = true })
 		end
 	end
-	slimline.setup(vim.tbl_deep_extend("force", { git = { enabled = false } }, options or {}))
+	slimline.setup(options)
 	flush()
 end
 
@@ -143,11 +142,8 @@ test("invalid options raise descriptive errors", function()
 		config.resolve({ bogus = 1 })
 	end, "unknown option bogus")
 	throws(function()
-		config.resolve({ git = { nope = 1 } })
-	end, "unknown option git.nope")
-	throws(function()
-		config.resolve({ git = false })
-	end, "git.enabled = false")
+		config.resolve({ diagnostics = false })
+	end, "diagnostics.enabled = false")
 	throws(function()
 		config.resolve({ buffers = { position = "left" } })
 	end, "position")
@@ -157,9 +153,6 @@ test("invalid options raise descriptive errors", function()
 	throws(function()
 		config.resolve({ buffers = { min_width = 1.5 } })
 	end, "min_width")
-	throws(function()
-		config.resolve({ git = { max_length = 0 } })
-	end, "git.max_length")
 	throws(function()
 		config.resolve({ buffers = { exclude_filetypes = { 1 } } })
 	end, "exclude_filetypes")
@@ -574,7 +567,7 @@ end)
 
 test("switching back to bottom clears the tabline", function()
 	fresh({ buffers = { position = "top" } })
-	slimline.setup({ git = { enabled = false } })
+	slimline.setup()
 	eq(vim.o.showtabline, 0)
 	eq(vim.o.tabline, "")
 end)
@@ -803,90 +796,6 @@ test("the click targets are reachable through the Slimline global", function()
 	eq(type(_G.Slimline.close), "function")
 	matches(slimline.statusline(), "@v:lua.Slimline.click@")
 end)
-
----------------------------------------------------------------------------
--- Git
----------------------------------------------------------------------------
-
-print("git")
-
-local function sh(cmd, cwd)
-	local result = vim.system(cmd, { cwd = cwd, text = true }):wait()
-	ok(result.code == 0, table.concat(cmd, " ") .. ": " .. (result.stderr or ""))
-end
-
-if vim.fn.executable("git") == 1 then
-	local function wait_for(predicate)
-		return vim.wait(3000, predicate, 20)
-	end
-
-	test("shows the branch, @commit when detached, nothing outside a repo", function()
-		local dir = vim.fn.tempname()
-		vim.fn.mkdir(dir, "p")
-		fresh({ git = { enabled = true } })
-		local buf = open({ dir .. "/file.txt" })[1]
-		vim.api.nvim_set_current_buf(buf)
-
-		git.refresh()
-		flush()
-		eq(git.label(), "", "not a repository yet")
-
-		sh({ "git", "init", "-q" }, dir)
-		sh({ "git", "symbolic-ref", "HEAD", "refs/heads/trunk" }, dir)
-		git.refresh()
-		ok(
-			wait_for(function()
-				return git.label() == "trunk"
-			end),
-			"branch: " .. git.label()
-		)
-		matches(statusline_text(), "trunk")
-
-		sh({ "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x" }, dir)
-		sh({ "git", "checkout", "-q", "--detach" }, dir)
-		git.refresh()
-		ok(
-			wait_for(function()
-				return git.label():sub(1, 1) == "@"
-			end),
-			"detached: " .. git.label()
-		)
-		ok(#git.label() > 1)
-
-		vim.fn.delete(dir, "rf")
-	end)
-
-	test("long branch names are truncated and disabling git hides the label", function()
-		local dir = vim.fn.tempname()
-		vim.fn.mkdir(dir, "p")
-		sh({ "git", "init", "-q" }, dir)
-		sh({ "git", "symbolic-ref", "HEAD", "refs/heads/a-really-quite-long-branch-name-here" }, dir)
-		fresh({ git = { enabled = true, max_length = 10 } })
-		open({ dir .. "/file.txt" })
-		git.refresh()
-		ok(wait_for(function()
-			return git.label() ~= ""
-		end))
-		matches(statusline_text(), "a-really-…")
-		slimline.setup({ git = { enabled = false } })
-		eq(git.label(), "")
-		vim.fn.delete(dir, "rf")
-	end)
-
-	test("special buffers and missing directories are ignored", function()
-		fresh({ git = { enabled = true } })
-		vim.bo.buftype = "nofile"
-		eq(git.directory(), nil)
-		git.refresh() -- must not raise
-		vim.bo.buftype = ""
-		open({ "/definitely/not/a/real/dir/file.txt" })
-		git.refresh()
-		flush()
-		eq(git.label(), "")
-	end)
-else
-	print("  skip  git tests (git not installed)")
-end
 
 ---------------------------------------------------------------------------
 -- Health and utilities

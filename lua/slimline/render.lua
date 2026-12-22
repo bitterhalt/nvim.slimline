@@ -1,7 +1,6 @@
 local config = require("slimline.config")
 local colors = require("slimline.colors")
 local buffers = require("slimline.buffers")
-local git = require("slimline.git")
 local util = require("slimline.util")
 
 local escape, width, truncate = util.escape, util.width, util.truncate
@@ -248,13 +247,6 @@ function M.statusline()
 		encoding = " " .. (fileencoding ~= "" and fileencoding or vim.o.encoding)
 	end
 
-	local branch = git.label()
-	local git_label = ""
-	if branch ~= "" then
-		local icon = options.git.icon ~= "" and (options.git.icon .. " ") or ""
-		git_label = " " .. icon .. truncate(branch, options.git.max_length)
-	end
-
 	local sections = {}
 	local right_width = 0
 	local function add(label, style)
@@ -263,7 +255,6 @@ function M.statusline()
 			right_width = right_width + width(label)
 		end
 	end
-	add(git_label, "SlimlineGit")
 	if options.diagnostics.enabled then
 		local counts = vim.diagnostic.count(current)
 		local severity = vim.diagnostic.severity

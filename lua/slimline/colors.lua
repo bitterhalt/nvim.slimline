@@ -78,7 +78,6 @@ function M.apply()
 	local diagnostic_colors = config.options.diagnostics.colors
 	set("SlimlineError", { bg = bg, fg = diagnostic_color(diagnostic_colors.error, 1, fg), ctermfg = 1 })
 	set("SlimlineWarning", { bg = bg, fg = diagnostic_color(diagnostic_colors.warn, 3, fg), ctermfg = 3 })
-	set("SlimlineGit", { bg = bg, fg = terminal_color(6, fg), ctermfg = 6 })
 	set("SlimlineRecording", { bg = bg, fg = terminal_color(1, fg), ctermfg = 1, bold = true })
 	for name, index in pairs(mode_colors) do
 		set("SlimlineMode" .. name, {

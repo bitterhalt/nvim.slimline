@@ -4,7 +4,6 @@ local config = require("slimline.config")
 local colors = require("slimline.colors")
 local buffers = require("slimline.buffers")
 local render = require("slimline.render")
-local git = require("slimline.git")
 local util = require("slimline.util")
 
 local M = {}
@@ -104,10 +103,9 @@ function M.close_buffer(buf)
 	return buffers.delete(buf)
 end
 
---- Rebuild the buffer list and refresh Git information.
+--- Rebuild the buffer list and redraw.
 function M.refresh()
 	buffers.invalidate()
-	git.refresh()
 	util.redraw()
 end
 
@@ -173,9 +171,6 @@ local function create_autocmds()
 		end
 	end)
 
-	on({ "BufEnter", "BufFilePost", "DirChanged", "FocusGained", "TermLeave", "ShellCmdPost" }, git.refresh)
-	on("User", git.refresh, { pattern = "FugitiveChanged" })
-
 	on("DiagnosticChanged", function()
 		vim.cmd("redrawstatus")
 	end)
@@ -228,7 +223,6 @@ function M.setup(options)
 
 	create_autocmds()
 	colors.apply()
-	git.refresh()
 	buffers.restore_pins()
 end
 
